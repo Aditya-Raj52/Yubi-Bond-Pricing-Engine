@@ -8,6 +8,11 @@ Builds the pinned Docker image, runs all 68 tests (unit, edge-case, property-bas
 then prices `data/sample_bonds.csv` and prints parity, round-trip and throughput benchmarks.
 Other targets: `make serve` (API + UI at http://localhost:8000, docs at /docs), `make local` (no Docker).
 
+**Live demo (optional):** <https://yubi-bond-pricing-engine-xudp.onrender.com/>
+> Hosted on Render's free tier, which sleeps when idle. If the page doesn't load right away,
+> wait 30–60 seconds for it to wake up, then refresh. The official way to run and evaluate
+> this project is the one-command run above.
+
 ## Execution flow
 ```
 term sheet (Bond) ─► schedule.py  (backward from maturity, EOM rule, calendar + BDC)
