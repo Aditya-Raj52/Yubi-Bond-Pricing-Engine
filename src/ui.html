@@ -1,0 +1,453 @@
+<!doctype html>
+<html>
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Yubi Bond Pricer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    @font-face {
+      font-family: 'Absans';
+      src: url('https://cdn.jsdelivr.net/gh/collletttivo/absans@main/fonts/Absans-Regular.woff2') format('woff2'),
+           url('https://cdn.jsdelivr.net/gh/collletttivo/absans@main/fonts/Absans-Regular.woff') format('woff');
+      font-weight: 100 900;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      --serif: "Absans", system-ui, -apple-system, "Segoe UI", sans-serif;
+      --sans: "Absans", system-ui, -apple-system, "Segoe UI", sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --ink: #14213d
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font: 400 14.5px/1.55 var(--sans);
+      letter-spacing: -.006em;
+      color: var(--ink);
+      background: linear-gradient(135deg, #fce7d8 0%, #f5e6ef 50%, #e6e1fb 100%);
+      background-attachment: fixed;
+      -webkit-font-smoothing: antialiased
+    }
+
+    .topnav {
+      background: rgba(255, 255, 255, .72);
+      backdrop-filter: blur(14px) saturate(1.4);
+      -webkit-backdrop-filter: blur(14px) saturate(1.4);
+      border-bottom: 1px solid rgba(20, 33, 61, .08);
+      padding: .7rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 10
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: .7rem;
+      color: #000;
+      font-family: var(--serif);
+      font-weight: 500;
+      font-size: 1.3rem;
+      letter-spacing: -.02em;
+      text-decoration: none
+    }
+
+    .dots {
+      display: inline-flex;
+      align-items: center;
+      gap: .3rem
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+      transition: transform .25s
+    }
+
+    .brand:hover .dot {
+      transform: translateY(-2px)
+    }
+
+    .brand:hover .dot-2 {
+      transition-delay: .03s
+    }
+
+    .brand:hover .dot-3 {
+      transition-delay: .06s
+    }
+
+    .brand:hover .dot-4 {
+      transition-delay: .09s
+    }
+
+    .dot-1 {
+      background: #ff5a5f
+    }
+
+    .dot-2 {
+      background: #ff9f43
+    }
+
+    .dot-3 {
+      background: #3b82f6
+    }
+
+    .dot-4 {
+      background: #8b5cf6
+    }
+
+    .navlinks {
+      display: flex;
+      gap: .2rem;
+      font-size: .86rem;
+      font-weight: 500;
+      padding: .25rem;
+      border-radius: 999px;
+      background: rgba(20, 33, 61, .05)
+    }
+
+    .navlinks a {
+      color: var(--ink);
+      text-decoration: none;
+      opacity: .75;
+      padding: .4rem .95rem;
+      border-radius: 999px;
+      transition: background .2s, opacity .2s, box-shadow .2s
+    }
+
+    .navlinks a:hover {
+      opacity: 1;
+      background: #fff;
+      box-shadow: 0 1px 4px rgba(20, 33, 61, .12)
+    }
+
+    .navlinks a:focus-visible {
+      outline: 2px solid #6366f1;
+      outline-offset: 2px
+    }
+
+    main {
+      max-width: 900px;
+      margin: 2.5rem auto;
+      padding: 0 1.25rem 3rem
+    }
+
+    h1.hero {
+      margin: 0 0 1.4rem;
+      font-family: var(--serif);
+      font-size: clamp(2.4rem, 6vw, 3.4rem);
+      line-height: 1.05;
+      font-weight: 500;
+      letter-spacing: -.03em;
+      display: inline-block;
+      background: linear-gradient(90deg, #ff4d5a 0%, #6366f1 55%, #2563eb 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent
+    }
+
+    .card {
+      background: rgba(255, 255, 255, .82);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, .9);
+      border-radius: 14px;
+      padding: 1.4rem 1.5rem;
+      margin-bottom: 1.25rem;
+      box-shadow: 0 4px 20px rgba(20, 33, 61, .05)
+    }
+
+    h3 {
+      margin: 0 0 1rem;
+      font-family: var(--serif);
+      font-size: 1.45rem;
+      font-weight: 500;
+      letter-spacing: -.02em;
+      color: var(--ink)
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: .85rem 1rem
+    }
+
+    label {
+      display: block;
+      font-size: .78rem;
+      font-weight: 500;
+      letter-spacing: .005em;
+      color: #3a4766;
+      margin: 0
+    }
+
+    input,
+    select,
+    textarea {
+      display: block;
+      width: 100%;
+      margin-top: .3rem;
+      padding: .5rem .65rem;
+      border: 1px solid rgba(20, 33, 61, .16);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--ink);
+      font: 400 .92rem var(--sans);
+      transition: border-color .15s, box-shadow .15s
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: #6366f1;
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, .18)
+    }
+
+    input[type="checkbox"] {
+      width: auto;
+      display: inline-block;
+      margin: 0 .4rem 0 0;
+      vertical-align: middle;
+      accent-color: #6366f1
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      padding-top: 1.35rem
+    }
+
+    textarea {
+      height: 3.6rem;
+      resize: vertical;
+      font-family: var(--mono);
+      font-size: .82rem
+    }
+
+    button {
+      margin-top: 1.1rem;
+      padding: .65rem 1.5rem;
+      border: 0;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #14213d 0%, #2b3a8c 100%);
+      color: #fff;
+      font: 500 .9rem/1.2 var(--sans);
+      letter-spacing: .005em;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(20, 33, 61, .22), inset 0 1px 0 rgba(255, 255, 255, .18);
+      transition: transform .15s, box-shadow .2s, filter .2s
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.12);
+      box-shadow: 0 6px 16px rgba(43, 58, 140, .32), inset 0 1px 0 rgba(255, 255, 255, .22)
+    }
+
+    button:active {
+      transform: translateY(0);
+      box-shadow: 0 1px 3px rgba(20, 33, 61, .25)
+    }
+
+    button:focus-visible {
+      outline: 3px solid rgba(99, 102, 241, .45);
+      outline-offset: 2px
+    }
+
+    button:disabled {
+      opacity: .55;
+      cursor: wait;
+      transform: none;
+      filter: none
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+      font-size: .84rem;
+      font-variant-numeric: tabular-nums
+    }
+
+    td,
+    th {
+      border: 1px solid rgba(20, 33, 61, .14);
+      padding: .4rem .7rem;
+      text-align: right
+    }
+
+    td {
+      font-family: var(--mono);
+      font-size: .82rem
+    }
+
+    th {
+      background: rgba(20, 33, 61, .04);
+      color: var(--ink);
+      font-weight: 600
+    }
+
+    pre {
+      background: rgba(248, 250, 255, .9);
+      border: 1px solid rgba(20, 33, 61, .1);
+      border-radius: 10px;
+      padding: .85rem;
+      white-space: pre-wrap;
+      color: var(--ink);
+      margin-top: .9rem;
+      font: 400 .82rem/1.6 var(--mono)
+    }
+
+    pre:empty {
+      display: none
+    }
+
+    .err {
+      color: #b91c1c;
+      border-color: rgba(185, 28, 28, .25);
+      background: #fef2f2
+    }
+
+    svg {
+      display: block;
+      max-width: 100%;
+      margin-top: 1rem;
+      font-family: var(--sans)
+    }
+
+    @media (prefers-reduced-motion:reduce) {
+      * {
+        transition: none !important
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="topnav">
+    <a class="brand" href="/">
+      <span class="dots" aria-hidden="true"><span class="dot dot-1"></span><span class="dot dot-2"></span><span
+          class="dot dot-3"></span><span class="dot dot-4"></span></span>
+      <span>Yubi Fixed Income</span>
+    </a>
+    <nav class="navlinks">
+      <a href="#pricer">Pricer</a>
+      <a href="#elasticity">Elasticity</a>
+      <a href="/docs">API Docs</a>
+    </nav>
+  </header>
+  <main>
+    <h1 class="hero">Bond Pricing Engine</h1>
+    <section class="card" id="pricer">
+      <form id="f">
+        <div class="grid">
+          <label>Issue <input name="issue_date" type="date" value="2024-01-15"></label>
+          <label>Maturity <input name="maturity_date" type="date" value="2029-01-15"></label>
+          <label>Settlement <input name="settlement_date" type="date" value="2026-03-10"></label>
+          <label>Face <input name="face" value="100"></label>
+          <label>Coupon (decimal) <input name="coupon_rate" value="0.0825"></label>
+          <label>Frequency <select name="freq">
+              <option>1</option>
+              <option selected>2</option>
+              <option>4</option>
+              <option>12</option>
+            </select></label>
+          <label>Day count <select name="daycount">
+              <option>30/360US</option>
+              <option>30E/360</option>
+              <option>ACT/360</option>
+              <option>ACT/365F</option>
+              <option>ACT/ACT-ISDA</option>
+            </select></label>
+          <label>Business-day conv. <select name="bdc">
+              <option>none</option>
+              <option>following</option>
+              <option>modified_following</option>
+            </select></label>
+          <label>Holidays (YYYY-MM-DD, comma-separated) <input name="holidays"
+              placeholder="2026-08-15,2026-10-02"></label>
+          <label>Solve from <select name="mode">
+              <option value="yield">Yield</option>
+              <option value="clean_price">Clean price</option>
+            </select></label>
+          <label>Input value <input name="value" value="0.09"></label>
+          <label class="check-row"><input name="eom" type="checkbox" checked> End-of-month rule</label>
+        </div>
+        <button id="go">Price</button>
+      </form>
+      <pre id="out"></pre>
+      <div id="cf"></div><svg id="curve" width="600" height="220"></svg>
+    </section>
+
+    <section class="card" id="elasticity">
+      <h3>Price elasticity of demand (log-log OLS)</h3>
+      <div class="grid">
+        <label>Prices (comma-separated) <textarea id="ep">98,99,100,101,102,103</textarea></label>
+        <label>Quantities (comma-separated) <textarea id="eq">1210,1150,1100,1040,1000,950</textarea></label>
+      </div>
+      <button id="eb" type="button">Estimate</button>
+      <pre id="eo"></pre>
+    </section>
+  </main>
+  <script>
+    const f = document.getElementById('f'), out = document.getElementById('out'), cf = document.getElementById('cf'),
+      curve = document.getElementById('curve'), go = document.getElementById('go');
+    const g = n => f.elements[n].value;
+    async function call(url, body) {
+      const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      return [r.ok, await r.json()]
+    }
+    function clear() { out.textContent = ''; out.className = ''; cf.innerHTML = ''; curve.innerHTML = '' }
+    f.onsubmit = async e => {
+      e.preventDefault(); clear(); go.disabled = true;   // in-flight guard
+      try {
+        const hol = g('holidays').split(',').map(s => s.trim()).filter(Boolean);
+        const base = {
+          issue_date: g('issue_date'), maturity_date: g('maturity_date'), settlement_date: g('settlement_date'),
+          face: g('face'), coupon_rate: g('coupon_rate'), freq: +g('freq'), daycount: g('daycount'), bdc: g('bdc'),
+          eom: f.elements.eom.checked, holidays: hol
+        };
+        base[g('mode')] = g('value');
+        const [ok, d] = await call('/price', base);
+        if (!ok) { out.className = 'err'; out.textContent = 'Error: ' + JSON.stringify(d.detail); return }
+        const { cashflows, ...rest } = d; out.textContent = JSON.stringify(rest, null, 2);
+        cf.innerHTML = '<table><tr><th>Date</th><th>Cash flow</th></tr>' + cashflows.map(c => `<tr><td>${c.date}</td><td>${(+c.amount).toFixed(4)}</td></tr>`).join('') + '</table>';
+        // price-yield curve: ONE batch request; valid yields are > -freq
+        const y0 = parseFloat(rest.yield), lo = -base.freq * 0.95, { clean_price: _c, yield: _y, ...tmpl } = base;
+        const batch = []; for (let i = -10; i <= 10; i++) { const y = Math.max(y0 + i * 0.005, lo); batch.push({ ...tmpl, yield: String(y) }) }
+        const [bok, rows] = await call('/price/batch', batch);
+        const pts = bok ? rows.filter(r => !r.error).map(r => [parseFloat(r.yield), +r.clean_price]) : [];
+        const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+        const x0 = Math.min(...xs), x1 = Math.max(...xs), y1 = Math.min(...ys), y2 = Math.max(...ys);
+        if (pts.length > 1 && x1 > x0) {
+          const sy = (y2 > y1) ? (y2 - y1) : 1;   // flat price => draw a flat line, no NaN
+          curve.innerHTML = '<polyline fill="none" stroke="#2563eb" stroke-width="2.2" points="' + pts.map(p => `${20 + (p[0] - x0) / (x1 - x0) * 560},${200 - (p[1] - y1) / sy * 180}`).join(' ') + '"/><text x="20" y="215" font-size="11" fill="#14213d">price vs yield (' + (x0 * 100).toFixed(1) + '% to ' + (x1 * 100).toFixed(1) + '%)</text>'
+        }
+      } catch (err) { clear(); out.className = 'err'; out.textContent = 'Request failed: ' + err }
+      finally { go.disabled = false }
+    };
+    document.getElementById('eb').onclick = async () => {
+      const nums = id => document.getElementById(id).value.split(',').map(s => s.trim()).filter(Boolean).map(Number);
+      const [ok, d] = await call('/elasticity', { prices: nums('ep'), quantities: nums('eq') });
+      const eo = document.getElementById('eo'); eo.className = ok ? '' : 'err'; eo.textContent = ok ? JSON.stringify(d, null, 2) : 'Error: ' + JSON.stringify(d.detail)
+    };
+  </script>
+</body>
+
+</html>
