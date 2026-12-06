@@ -1,7 +1,10 @@
 # Problem 1 – High-Precision Bond Pricing Engine
-**Candidate Name:** <ADITYA RAJ>
-**Institution & Roll Identifier:** <Vellore Institute Of Technology, Bhopal> | <23BCE10528>
-**GitHub Repository Link:** <URL>
+**Candidate Name:** ADITYA RAJ
+
+**Institution & Roll Identifier:** Vellore Institute Of Technology, Bhopal | 23BCE10528
+
+**GitHub Repository Link:** <https://github.com/Aditya-Raj52/Yubi-Bond-Pricing-Engine/>
+
 **Target Commit Hash:** <SHA>
 
 ## 1. Problem Definition
