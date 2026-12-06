@@ -1,4 +1,4 @@
-# Problem 1 – High-Precision Bond Pricing Engine
+# Problem 1 – High-Precision Bond Pricing Engine 
 **Candidate Name:** ADITYA RAJ
 
 **Institution & Roll Identifier:** Vellore Institute Of Technology, Bhopal | 23BCE10528
@@ -16,6 +16,7 @@ Trade-offs: exact 50-digit `Decimal` reference path (`/price`) vs float64 NumPy 
 
 ## 3. User Interface
 Single page (`GET /`): full term-sheet form (face, EOM, holidays included), result block, cash-flow table, SVG price-yield curve (one batch request), elasticity panel. `/docs` is auto-generated.
+Live demo: <https://yubi-bond-pricing-engine-xudp.onrender.com/> (free tier, first load may take ~60 s)
 
 ## 4. Architecture & Technical Approach
 - Dirty price `P = Σ CF_i /(1+y/f)^(w+i)`, `w = 1 − accrued fraction`; clean = dirty − accrued.
